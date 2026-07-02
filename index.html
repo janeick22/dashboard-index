@@ -1,0 +1,710 @@
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>US Market Dashboard — July 1, 2026</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Archivo:wght@500;700;800&display=swap');
+
+  :root{
+    --bg: #0b1016;
+    --panel: #121924;
+    --panel-2: #0f1520;
+    --line: #263041;
+    --amber: #e0a53a;
+    --amber-dim: #8a6a2f;
+    --green: #3fbf7f;
+    --red: #e0603f;
+    --ink: #d8dee8;
+    --ink-dim: #7c8798;
+    --ink-faint: #4d5768;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 500px at 15% -10%, rgba(224,165,58,0.06), transparent 60%),
+      var(--bg);
+    color:var(--ink);
+    font-family:'Archivo', sans-serif;
+    padding:0 0 48px 0;
+  }
+
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  /* ---- ticker strip ---- */
+  .ticker-wrap{
+    background:#000;
+    border-bottom:1px solid var(--line);
+    overflow:hidden;
+    white-space:nowrap;
+    padding:8px 0;
+  }
+  .ticker{
+    display:inline-block;
+    padding-left:100%;
+    animation: scroll 28s linear infinite;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:13px;
+    letter-spacing:0.02em;
+  }
+  .ticker span{ margin-right:36px; color:var(--ink-dim); }
+  .ticker .up{ color:var(--green); }
+  .ticker .down{ color:var(--red); }
+  @keyframes scroll{ 0%{transform:translateX(0);} 100%{transform:translateX(-100%);} }
+
+  /* ---- header ---- */
+  header{
+    max-width:1080px;
+    margin:0 auto;
+    padding:36px 24px 20px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    border-bottom:1px solid var(--line);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--amber);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  h1{
+    font-size:28px;
+    font-weight:800;
+    margin:0;
+    letter-spacing:-0.01em;
+    color:#f1f4f8;
+  }
+  .asof{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-dim);
+    text-align:right;
+    line-height:1.6;
+  }
+  .asof .status{ color:var(--red); font-weight:600; }
+
+  main{ max-width:1080px; margin:0 auto; padding:0 24px; }
+
+  /* ---- index cards ---- */
+  .indices{
+    display:grid;
+    grid-template-columns:repeat(3, 1fr);
+    gap:1px;
+    background:var(--line);
+    margin:28px 0 6px;
+    border:1px solid var(--line);
+  }
+  .indices.four{ grid-template-columns:repeat(4, 1fr); }
+  .ytd-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-bottom:28px;
+  }
+  .idx-stats{
+    display:flex;
+    justify-content:space-between;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--ink-dim);
+    margin-top:10px;
+    padding-top:10px;
+    border-top:1px solid var(--line);
+  }
+  .idx-stats b{ font-weight:600; margin-left:5px; }
+  .idx-stats .up{ color:var(--green); }
+  .idx-stats .down{ color:var(--red); }
+  .idx-card{
+    background:var(--panel);
+    padding:22px 20px;
+  }
+  .idx-name{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    color:var(--ink-dim);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .idx-level{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:30px;
+    font-weight:600;
+    color:#f1f4f8;
+    line-height:1;
+  }
+  .idx-delta{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    margin-top:10px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .idx-delta.up{ color:var(--green); }
+  .idx-delta.down{ color:var(--red); }
+  .arrow{ font-size:12px; }
+
+  /* ---- section shell ---- */
+  section{ margin:36px 0; }
+  .section-head{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .section-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    color:var(--amber-dim);
+  }
+  h2{
+    font-size:15px;
+    font-weight:700;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:#f1f4f8;
+    margin:0;
+  }
+  .rule{ flex:1; height:1px; background:var(--line); }
+
+  /* ---- movers ---- */
+  .movers-narrative{
+    font-size:15.5px;
+    line-height:1.7;
+    color:var(--ink);
+    max-width:820px;
+    margin-bottom:18px;
+  }
+  .catalysts{ list-style:none; margin:0; padding:0; }
+  .catalysts li{
+    display:flex;
+    gap:14px;
+    padding:12px 0;
+    border-top:1px solid var(--line);
+    font-size:14px;
+    line-height:1.55;
+    color:var(--ink);
+  }
+  .catalysts li:last-child{ border-bottom:1px solid var(--line); }
+  .cat-tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--amber);
+    min-width:64px;
+    padding-top:2px;
+  }
+
+  /* ---- econ data ---- */
+  .econ-grid{
+    display:grid;
+    grid-template-columns:1.4fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .econ-block{ background:var(--panel); padding:20px; }
+  .econ-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.08em;
+    color:var(--ink-faint);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .econ-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    padding:9px 0;
+    border-top:1px solid var(--line);
+  }
+  .econ-row:first-of-type{ border-top:none; }
+  .econ-label{ font-size:13.5px; color:var(--ink-dim); }
+  .econ-val{ font-family:'IBM Plex Mono', monospace; font-size:14px; color:var(--ink); }
+  .econ-val .missed{ color:var(--red); }
+  .econ-val .beat{ color:var(--green); }
+  .standing-val{ font-family:'IBM Plex Mono', monospace; font-size:20px; color:#f1f4f8; }
+  .standing-row{ padding:14px 0; border-top:1px solid var(--line); }
+  .standing-row:first-of-type{ border-top:none; }
+  .standing-label{ font-size:12px; color:var(--ink-faint); letter-spacing:0.03em; margin-bottom:4px; }
+
+  /* ---- sector table ---- */
+  .sector-table{
+    border:1px solid var(--line);
+    background:var(--panel);
+  }
+  .sector-head-row{
+    display:grid;
+    grid-template-columns:1.6fr 1fr 1fr;
+    padding:10px 20px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    color:var(--ink-faint);
+    border-bottom:1px solid var(--line);
+  }
+  .sector-row{
+    display:grid;
+    grid-template-columns:1.6fr 1fr 1fr;
+    align-items:center;
+    padding:12px 20px;
+    border-bottom:1px solid var(--line);
+  }
+  .sector-row:last-child{ border-bottom:none; }
+  .sector-name{ font-size:14px; color:var(--ink); font-weight:500; }
+  .sector-bar-cell{ display:flex; align-items:center; }
+  .sv{ font-family:'IBM Plex Mono', monospace; font-size:13.5px; font-weight:600; }
+  .sv.up{ color:var(--green); }
+  .sv.down{ color:var(--red); }
+  .sector-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:10px;
+  }
+
+  /* ---- intraday chart ---- */
+  .chart-wrap{
+    border:1px solid var(--line);
+    background:var(--panel);
+    padding:20px;
+  }
+  .candle-chart{ width:100%; height:auto; display:block; }
+  .chart-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:14px;
+    line-height:1.6;
+  }
+
+  /* ---- top movers ---- */
+  .movers-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:var(--line);
+    border:1px solid var(--line);
+  }
+  .movers-grid > div{ background:var(--panel); padding:18px 20px; }
+  .movers-col-head{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:12px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line);
+  }
+  .movers-col-head.up{ color:var(--green); }
+  .movers-col-head.down{ color:var(--red); }
+  .mover-row{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    padding:8px 0;
+    font-size:13.5px;
+  }
+  .m-ticker{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:700;
+    color:#f1f4f8;
+    min-width:48px;
+  }
+  .m-name{ color:var(--ink-dim); flex:1; }
+  .m-pct{ font-family:'IBM Plex Mono', monospace; font-weight:600; }
+  .m-pct.up{ color:var(--green); }
+  .m-pct.down{ color:var(--red); }
+
+  .pe-note{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    margin-top:10px;
+  }
+
+  /* ---- news ---- */
+  .news-list{ list-style:none; margin:0; padding:0; }
+  .news-item{
+    padding:16px 0;
+    border-top:1px solid var(--line);
+  }
+  .news-item:last-child{ border-bottom:1px solid var(--line); }
+  .news-head{ font-size:15px; font-weight:600; color:#f1f4f8; margin-bottom:5px; }
+  .news-context{ font-size:13.5px; color:var(--ink-dim); line-height:1.55; }
+
+  footer{
+    max-width:1080px;
+    margin:44px auto 0;
+    padding:20px 24px 0;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink-faint);
+    line-height:1.8;
+  }
+  footer .disclaimer{ color:var(--amber-dim); margin-top:6px; }
+
+  @media (max-width: 720px){
+    .indices{ grid-template-columns:1fr; }
+    .econ-grid{ grid-template-columns:1fr; }
+    header{ flex-direction:column; align-items:flex-start; gap:14px; }
+    .asof{ text-align:left; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="ticker-wrap">
+    <div class="ticker">
+      <span class="mono">S&amp;P 500 <b>7,483.23</b> <span class="down">▾ -0.22%</span></span>
+      <span class="mono">DJIA <b>52,305.24</b> <span class="down">▾ -0.03%</span></span>
+      <span class="mono">NASDAQ <b>26,040.03</b> <span class="down">▾ -0.66%</span></span>
+      <span class="mono">RUSSELL 2000 <b>3,012.59</b> <span class="down">▾ -0.39%</span></span>
+      <span class="mono">GOLD <b>$4,050.00</b> <span class="down">▾ -0.79%</span></span>
+      <span class="mono">BITCOIN <b>$60,394.92</b> <span class="up">▴ +3.22%</span></span>
+      <span class="mono">VIX <b>16.45</b> <span class="down">▾ -6.80%</span></span>
+      <span class="mono">10Y YIELD <b>4.46%</b></span>
+      <span class="mono">FED FUNDS <b>3.50–3.75%</b></span>
+      <span class="mono">S&amp;P 500 <b>7,483.23</b> <span class="down">▾ -0.22%</span></span>
+      <span class="mono">DJIA <b>52,305.24</b> <span class="down">▾ -0.03%</span></span>
+      <span class="mono">NASDAQ <b>26,040.03</b> <span class="down">▾ -0.66%</span></span>
+      <span class="mono">RUSSELL 2000 <b>3,012.59</b> <span class="down">▾ -0.39%</span></span>
+      <span class="mono">GOLD <b>$4,050.00</b> <span class="down">▾ -0.79%</span></span>
+      <span class="mono">BITCOIN <b>$60,394.92</b> <span class="up">▴ +3.22%</span></span>
+      <span class="mono">VIX <b>16.45</b> <span class="down">▾ -6.80%</span></span>
+      <span class="mono">10Y YIELD <b>4.46%</b></span>
+      <span class="mono">FED FUNDS <b>3.50–3.75%</b></span>
+    </div>
+  </div>
+
+  <header>
+    <div>
+      <div class="eyebrow">US Market Dashboard</div>
+      <h1>Wednesday, July 1, 2026</h1>
+    </div>
+    <div class="asof">
+      <div>Session <span class="status">CLOSED</span> · figures at close, 4:00 PM ET</div>
+      <div>First trading day of Q3 2026</div>
+    </div>
+  </header>
+
+  <main>
+
+    <div class="indices four">
+      <div class="idx-card">
+        <div class="idx-name">S&amp;P 500</div>
+        <div class="idx-level">7,483.23</div>
+        <div class="idx-delta down"><span class="arrow">▾</span> −16.63 pts &nbsp;(−0.22%)</div>
+        <div class="idx-stats"><span>Week <b class="up">+1.70%</b></span><span>YTD <b class="up">+9.4%</b></span></div>
+      </div>
+      <div class="idx-card">
+        <div class="idx-name">Dow Jones Industrial Average</div>
+        <div class="idx-level">52,305.24</div>
+        <div class="idx-delta down"><span class="arrow">▾</span> −13.96 pts &nbsp;(−0.03%)</div>
+        <div class="idx-stats"><span>Week <b class="up">+0.88%</b></span><span>YTD <b class="up">+8.9%</b></span></div>
+      </div>
+      <div class="idx-card">
+        <div class="idx-name">Nasdaq Composite</div>
+        <div class="idx-level">26,040.03</div>
+        <div class="idx-delta down"><span class="arrow">▾</span> −172.32 pts &nbsp;(−0.66%)</div>
+        <div class="idx-stats"><span>Week <b class="up">+2.21%</b></span><span>YTD <b class="up">+12.1%</b></span></div>
+      </div>
+      <div class="idx-card">
+        <div class="idx-name">Russell 2000</div>
+        <div class="idx-level">3,012.59</div>
+        <div class="idx-delta down"><span class="arrow">▾</span> −11.78 pts &nbsp;(−0.39%)</div>
+        <div class="idx-stats"><span>Week <b class="up">+0.87%</b></span><span>YTD <b class="up">+21.4%</b></span></div>
+      </div>
+    </div>
+    <div class="ytd-note">Week = change vs. close 5 trading days prior. YTD figures are approximate — derived from reported first-half 2026 returns adjusted for today's move.</div>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">01</span>
+        <h2>Sector Performance</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="sector-table">
+        <div class="sector-head-row">
+          <div>Sector</div>
+          <div>Day</div>
+          <div>Week</div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Communication Services</div>
+          <div class="sector-bar-cell"><span class="sv up">+2.63%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+0.36%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Financials</div>
+          <div class="sector-bar-cell"><span class="sv up">+1.97%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+4.08%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Real Estate</div>
+          <div class="sector-bar-cell"><span class="sv up">+0.61%</span></div>
+          <div class="sector-bar-cell"><span class="sv down">−2.17%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Consumer Discretionary</div>
+          <div class="sector-bar-cell"><span class="sv up">+0.83%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+1.24%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Healthcare</div>
+          <div class="sector-bar-cell"><span class="sv up">+0.39%</span></div>
+          <div class="sector-bar-cell"><span class="sv down">−0.41%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Materials</div>
+          <div class="sector-bar-cell"><span class="sv down">−0.29%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+7.28%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Consumer Staples</div>
+          <div class="sector-bar-cell"><span class="sv down">−0.37%</span></div>
+          <div class="sector-bar-cell"><span class="sv down">−1.92%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Energy</div>
+          <div class="sector-bar-cell"><span class="sv down">−0.95%</span></div>
+          <div class="sector-bar-cell"><span class="sv down">−5.71%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Utilities</div>
+          <div class="sector-bar-cell"><span class="sv down">−1.33%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+1.07%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Technology</div>
+          <div class="sector-bar-cell"><span class="sv down">−1.69%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+4.18%</span></div>
+        </div>
+        <div class="sector-row">
+          <div class="sector-name">Industrials</div>
+          <div class="sector-bar-cell"><span class="sv down">−1.97%</span></div>
+          <div class="sector-bar-cell"><span class="sv up">+7.96%</span></div>
+        </div>
+      </div>
+      <div class="sector-note">Sorted by day performance, best to worst. Week = trailing 5 trading days.</div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">02</span>
+        <h2>Crypto &amp; Metals</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="indices" style="grid-template-columns: 1fr 1fr;">
+        <div class="idx-card">
+          <div class="idx-name">Bitcoin (BTC/USD)</div>
+          <div class="idx-level">$60,394.92</div>
+          <div class="idx-delta up"><span class="arrow">▴</span> +3.22% today &nbsp;·&nbsp; <span style="color:var(--red);">−3.6% this week</span></div>
+        </div>
+        <div class="idx-card">
+          <div class="idx-name">Gold (Spot)</div>
+          <div class="idx-level">$4,050.00</div>
+          <div class="idx-delta down"><span class="arrow">▾</span> −32.40 &nbsp;(−0.79%) today</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">03</span>
+        <h2>S&amp;P 500 — Intraday</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="chart-wrap">
+        <svg viewBox="0 0 900 300" class="candle-chart" xmlns="http://www.w3.org/2000/svg">
+          <!-- gridlines -->
+          <line x1="0" y1="40" x2="900" y2="40" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="110" x2="900" y2="110" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="180" x2="900" y2="180" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="250" x2="900" y2="250" stroke="#263041" stroke-width="1"/>
+          <text x="8" y="34" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,510</text>
+          <text x="8" y="104" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,495</text>
+          <text x="8" y="174" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,480</text>
+          <text x="8" y="244" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,465</text>
+          <!-- reconstructed intraday path (approximate, from open/high/low/close reference points) -->
+          <polyline points="40,90 90,70 140,60 190,95 240,130 290,150 340,140 390,165 440,190 490,175 540,200 590,215 640,195 690,180 740,205 790,215 840,225 880,222"
+            fill="none" stroke="#e0a53a" stroke-width="2"/>
+          <circle cx="40" cy="90" r="3" fill="#e0a53a"/>
+          <circle cx="880" cy="222" r="3" fill="#e0603f"/>
+          <text x="20" y="82" fill="#7c8798" font-family="IBM Plex Mono" font-size="10">open 7,499.86</text>
+          <text x="145" y="52" fill="#3fbf7f" font-family="IBM Plex Mono" font-size="10">session high ~7,512</text>
+          <text x="790" y="240" fill="#e0603f" font-family="IBM Plex Mono" font-size="10">close 7,483.23</text>
+        </svg>
+        <div class="chart-note">Illustrative intraday path reconstructed from reported open, session high/low, and close — not tick-level 5-minute source data (true intraday OHLC candles aren't reliably retrievable via web search for a specific past session).</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">04</span>
+        <h2>S&amp;P 500 — Trailing 1 Year</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="chart-wrap">
+        <svg viewBox="0 0 900 260" class="candle-chart" xmlns="http://www.w3.org/2000/svg">
+          <line x1="0" y1="30" x2="900" y2="30" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="90" x2="900" y2="90" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="150" x2="900" y2="150" stroke="#263041" stroke-width="1"/>
+          <line x1="0" y1="210" x2="900" y2="210" stroke="#263041" stroke-width="1"/>
+          <text x="8" y="24" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,620 (52-wk high)</text>
+          <text x="8" y="84" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">7,050</text>
+          <text x="8" y="144" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">6,480</text>
+          <text x="8" y="204" fill="#4d5768" font-family="IBM Plex Mono" font-size="10">6,188 (52-wk low)</text>
+          <!-- reconstructed 1-year path from known anchor points: ~1yr-ago level, 52wk low/high, quarter closes, current -->
+          <polyline points="10,190 90,175 160,150 220,120 270,205 330,175 390,120 450,60 510,90 570,45 630,70 690,20 740,55 800,35 850,50 890,45"
+            fill="none" stroke="#e0a53a" stroke-width="2"/>
+          <circle cx="10" cy="190" r="3" fill="#7c8798"/>
+          <circle cx="890" cy="45" r="3" fill="#e0a53a"/>
+          <text x="8" y="230" fill="#7c8798" font-family="IBM Plex Mono" font-size="10">Jul 2025 ≈ 6,210</text>
+          <text x="250" y="240" fill="#e0603f" font-family="IBM Plex Mono" font-size="10">spring dip (geopolitical/tariff risk) ≈ 6,188</text>
+          <text x="670" y="245" fill="#3fbf7f" font-family="IBM Plex Mono" font-size="10">record highs, AI/chip-led rally through Q2</text>
+          <text x="760" y="14" fill="#e0a53a" font-family="IBM Plex Mono" font-size="10">Jul 1, 2026: 7,483.23</text>
+        </svg>
+        <div class="chart-note">Illustrative 1-year path reconstructed from reported reference points (year-ago level implied by trailing 12-month % change, 52-week high/low, and known quarterly closes) — not a precise daily close series. +20.5% over the trailing 12 months.</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">05</span>
+        <h2>Top Movers</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="movers-grid">
+        <div>
+          <div class="movers-col-head up">Gainers</div>
+          <div class="mover-row"><span class="m-ticker">PRGS</span><span class="m-name">Progress Software</span><span class="m-pct up">+18.0%</span></div>
+          <div class="mover-row"><span class="m-ticker">META</span><span class="m-name">Meta Platforms</span><span class="m-pct up">+8.9%</span></div>
+          <div class="mover-row"><span class="m-ticker">GIS</span><span class="m-name">General Mills</span><span class="m-pct up">+8.8%</span></div>
+          <div class="mover-row"><span class="m-ticker">APP</span><span class="m-name">AppLovin</span><span class="m-pct up">+7.6%</span></div>
+          <div class="mover-row"><span class="m-ticker">MSFT</span><span class="m-name">Microsoft</span><span class="m-pct up">+3.0%</span></div>
+          <div class="mover-row"><span class="m-ticker">DDOG</span><span class="m-name">Datadog</span><span class="m-pct up">+2.1%</span></div>
+        </div>
+        <div>
+          <div class="movers-col-head down">Losers</div>
+          <div class="mover-row"><span class="m-ticker">NBIS</span><span class="m-name">Nebius Group</span><span class="m-pct down">−13.4%</span></div>
+          <div class="mover-row"><span class="m-ticker">CRWV</span><span class="m-name">CoreWeave</span><span class="m-pct down">−11.1%</span></div>
+          <div class="mover-row"><span class="m-ticker">GLW</span><span class="m-name">Corning</span><span class="m-pct down">−10.4%</span></div>
+          <div class="mover-row"><span class="m-ticker">MU</span><span class="m-name">Micron Technology</span><span class="m-pct down">−10.0%</span></div>
+          <div class="mover-row"><span class="m-ticker">CAT</span><span class="m-name">Caterpillar</span><span class="m-pct down">−7.0%</span></div>
+          <div class="mover-row"><span class="m-ticker">NKE</span><span class="m-name">Nike</span><span class="m-pct down">−2.0%</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">06</span>
+        <h2>What Moved the Market</h2>
+        <div class="rule"></div>
+      </div>
+      <p class="movers-narrative">
+        Stocks closed mostly lower to open the third quarter as money continued rotating out of this year's high-flying chip stocks and into steadier industrial names. The Dow touched a fresh intraday record before fading as Caterpillar sank on profit-taking, while the Nasdaq slid on a semiconductor selloff led by Micron. Big Tech names cushioned the decline after Meta announced plans to sell excess AI computing capacity through a new cloud business, and a soft ISM manufacturing reading added to the day's cautious tone.
+      </p>
+      <ul class="catalysts">
+        <li><span class="cat-tag">ROTATION</span> The "Great Rotation" trade continued: profit-taking in 2026's high-flying chip stocks flowed into blue-chip industrials, lifting the Dow to a record intraday high before it faded.</li>
+        <li><span class="cat-tag">CHIPS</span> Semiconductor names gave back gains after surging more than 80% in H1 2026; Micron fell over 10% even after a 260%+ year-to-date run.</li>
+        <li><span class="cat-tag">MEGA-CAP</span> Meta rose almost 9% on plans to launch a cloud business selling excess AI computing capacity, helping offset the Nasdaq's decline.</li>
+        <li><span class="cat-tag">DATA</span> The June ISM Manufacturing PMI came in at 53.3, below the 53.8 forecast and down from May's 54.0 — still expansionary, but a step slower.</li>
+        <li><span class="cat-tag">IPO</span> Italian software company Bending Spoons debuted on the Nasdaq and popped as much as 42% in its first session.</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">07</span>
+        <h2>Economic Data</h2>
+        <div class="rule"></div>
+      </div>
+      <div class="econ-grid">
+        <div class="econ-block">
+          <div class="econ-title">Released Today</div>
+          <div class="econ-row">
+            <div class="econ-label">ISM Manufacturing PMI (June)</div>
+            <div class="econ-val">53.3 <span class="missed">(vs. 53.8 exp., 54.0 prior)</span></div>
+          </div>
+        </div>
+        <div class="econ-block">
+          <div class="econ-title">Standing Indicators</div>
+          <div class="standing-row">
+            <div class="standing-label">FED FUNDS TARGET RANGE</div>
+            <div class="standing-val">3.50% – 3.75%</div>
+          </div>
+          <div class="standing-row">
+            <div class="standing-label">10-YEAR TREASURY YIELD</div>
+            <div class="standing-val">≈ 4.46%</div>
+          </div>
+          <div class="standing-row">
+            <div class="standing-label">VIX (VOLATILITY INDEX)</div>
+            <div class="standing-val">16.45 <span style="font-size:13px; color:var(--green);">−6.80%</span></div>
+          </div>
+          <div class="standing-row">
+            <div class="standing-label">S&amp;P 500 FORWARD P/E</div>
+            <div class="standing-val">≈ 20.0×</div>
+          </div>
+          <div class="standing-row">
+            <div class="standing-label">NASDAQ 100 FORWARD P/E</div>
+            <div class="standing-val">≈ 27×</div>
+          </div>
+        </div>
+      </div>
+      <div class="pe-note">Forward P/E estimates vary by data provider/methodology — treat as directional, not exact.</div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="section-num">08</span>
+        <h2>Top Market News</h2>
+        <div class="rule"></div>
+      </div>
+      <ul class="news-list">
+        <li class="news-item">
+          <div class="news-head">Dow sets a new intraday record before retreating on a Caterpillar slide</div>
+          <div class="news-context">The 30-stock average touched 52,742.66 intraday before Caterpillar's roughly 7% drop pulled the index back toward flat by the close.</div>
+        </li>
+        <li class="news-item">
+          <div class="news-head">Meta plans a new cloud business to monetize spare AI capacity</div>
+          <div class="news-context">Shares jumped nearly 9% on the announcement, one of the stronger Big Tech moves of the day and a partial offset to Nasdaq weakness.</div>
+        </li>
+        <li class="news-item">
+          <div class="news-head">Chipmakers give back some of their 2026 rally</div>
+          <div class="news-context">Micron led semiconductor names lower as investors booked profits after a sector-wide surge of more than 80% in the first half of the year.</div>
+        </li>
+        <li class="news-item">
+          <div class="news-head">Bending Spoons pops in Nasdaq trading debut</div>
+          <div class="news-context">The Italian software company, owner of AOL and Vimeo, opened above its IPO price and was last seen up around 42% on its first day of trading.</div>
+        </li>
+        <li class="news-item">
+          <div class="news-head">First half of 2026 closes as a strong stretch for equities</div>
+          <div class="news-context">The Dow gained 8.9% in H1 — its best first half since 2021 — while the S&amp;P 500 rose 9.6%, the Nasdaq climbed 12.8%, and the Russell 2000 surged nearly 22%.</div>
+        </li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer>
+    <div>SOURCES: CNBC, Yahoo Finance, Zacks, Finviz/Finviz Groups, Trading Economics, ISM, Federal Reserve (FOMC), StreetStats, GuruFocus — figures cross-checked across multiple sources where possible.</div>
+    <div>Compiled from web search results for July 1, 2026. Numbers can be revised intraday/after close by original sources. Sector-week, index-week, and mover figures reflect the most recent 5-trading-day and single-day snapshots available at compile time. Both charts show illustrative/reconstructed paths, not tick-level or daily-close source data.</div>
+    <div class="disclaimer">This dashboard is for informational purposes only and is not financial advice.</div>
+  </footer>
+
+</body>
+</html>
